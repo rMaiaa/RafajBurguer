@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<title>Cardápio Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Cores e base ===== */
+:root{--bg:#121212;--card:#1E1E1E;--line:#333;--txt:#F4F4F4;--mut:#A8A8A8;--amb:#F59E0B;--zap:#25D366;--err:#FF7B72;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:400 16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:110px}
+h1,h2,h3{font-family:'Barlow Condensed',Impact,sans-serif;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:960px;margin:auto;padding:0 16px}
+
+/* ===== Cabeçalho e abas ===== */
+header{padding:28px 0 16px;border-bottom:4px solid var(--amb)}
+h1{font-size:2.6rem;font-weight:800}
+.mut{color:var(--mut);font-size:.92rem}
+.status{display:inline-block;margin:12px 0 6px;padding:4px 12px;border-radius:99px;font-weight:600;background:#3a1d1d;color:var(--err)}
+.status.on{background:#153322;color:var(--zap)}
+.aviso{margin-top:10px;color:var(--amb)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.tab{white-space:nowrap;padding:8px 16px;border-radius:99px;background:var(--card);font-weight:600}
+.tab.on{background:var(--amb);color:#121212}
+
+/* ===== Cards ===== */
+h2{font-size:1.8rem;margin:26px 0 12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:10px;cursor:pointer}
+.foto{width:104px;height:104px;flex:none;border-radius:10px;background:#2a2a2a center/cover}
+.info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+h3{font-size:1.35rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.info .row{margin-top:auto}
+.preco{color:var(--amb);font-weight:600}
+.add{background:var(--amb);color:#121212;border-radius:8px;padding:7px 12px;font-weight:600;white-space:nowrap}
+
+/* ===== Barra do carrinho ===== */
+#barra{position:fixed;z-index:6;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:928px;margin:auto;display:flex;justify-content:space-between;background:var(--amb);color:#121212;padding:16px 20px;border-radius:14px;font-weight:600;box-shadow:0 6px 24px #000a}
+
+/* ===== Modais (produto e carrinho) ===== */
+dialog{color:var(--txt);background:var(--card);border:0;width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+dialog::backdrop{background:#000b}
+@media(min-width:640px){dialog{margin:auto;border-radius:18px}}
+.x{font-size:1.6rem;padding:0 8px}
+fieldset{border:0;margin-top:18px}
+legend,.lbl{font-weight:600;margin-bottom:6px}
+.lbl{display:block;margin-top:14px}
+.op{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.op span:last-child{margin-left:auto;color:var(--mut)}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--amb)}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;background:#121212;border:1px solid var(--line);border-radius:10px;padding:12px}
+.qtd{display:inline-flex;align-items:center;gap:12px}
+.qtd button{width:36px;height:36px;border-radius:8px;background:#333;font-size:1.2rem}
+.btn{width:100%;margin-top:16px;padding:15px;border-radius:12px;background:var(--zap);color:#08210f;font-weight:600}
+.item{border-bottom:1px solid var(--line);padding:12px 0}
+.rm{color:var(--err);text-decoration:underline}
+.totais{margin:16px 0}
+.totais .total{font-size:1.25rem;font-weight:600;color:var(--amb)}
+.pix{margin-top:10px;padding:12px;border:1px dashed var(--amb);border-radius:10px;word-break:break-all}
+.erro{color:var(--err);margin-top:12px;font-weight:600}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1 id="nome"></h1>
+  <p id="slogan"></p>
+  <span id="status" class="status"></span>
+  <p class="mut" id="horario"></p>
+  <p class="mut" id="horario2"></p>
+  <p class="aviso" id="aviso"></p>
+</div></header>
+
+<nav aria-label="Categorias"><div class="wrap" id="abas"></div></nav>
+<main class="wrap" id="cardapio"></main>
+
+<button id="barra" hidden></button>
+
+<!-- Modal de personalização (preenchido via JS) -->
+<dialog id="modal"></dialog>
+
+<!-- Carrinho + checkout -->
+<dialog id="carrinho">
+  <div class="row"><h2 style="margin:0">Seu pedido</h2><button class="x" data-fechar aria-label="Fechar">×</button></div>
+  <p class="erro" id="fechado" hidden>Estamos fechados agora. Você pode enviar, e o pedido será atendido quando abrirmos.</p>
+  <div id="itens"></div>
+
+  <div id="checkout">
+    <label class="lbl" for="cliente">Seu nome *</label>
+    <input id="cliente" autocomplete="name">
+
+    <label class="lbl" for="bairro">Entrega ou retirada *</label>
+    <select id="bairro"></select>
+
+    <div id="endereco">
+      <label class="lbl" for="rua">Rua *</label>
+      <input id="rua" autocomplete="address-line1">
+      <label class="lbl" for="numero">Número *</label>
+      <input id="numero" placeholder="Ex.: 120 ou s/n">
+      <label class="lbl" for="compl">Complemento / referência</label>
+      <input id="compl">
+    </div>
+
+    <label class="lbl" for="pagto">Forma de pagamento *</label>
+    <select id="pagto">
+      <option value="">Selecione</option>
+      <option>Pix</option>
+      <option>Cartão na entrega</option>
+      <option>Dinheiro</option>
+    </select>
+
+    <div class="pix" id="boxPix" hidden>
+      Chave Pix: <strong id="chave"></strong>
+      <button class="add" id="copiar" style="display:block;margin-top:8px">Copiar chave Pix</button>
+    </div>
+    <div id="boxTroco" hidden>
+      <label class="lbl" for="troco">Troco para quanto? (deixe vazio se não precisar)</label>
+      <input id="troco" type="number" inputmode="decimal" min="0" step="0.01">
+    </div>
+
+    <div class="totais" id="totais"></div>
+    <p class="erro" id="erro" role="alert"></p>
+    <button class="btn" id="enviar">Enviar Pedido no WhatsApp</button>
+  </div>
+</dialog>
+
+<script>
+/* =====================================================================
+   1) CONFIGURAÇÃO — edite somente este bloco no dia a dia
+   ===================================================================== */
+const CONFIG = {
+  nome: "RafasJburguer",
+  slogan: "Clássico ou artesanal, sempre caprichado!",
+  whatsapp: "5524999201910",          // 55 + DDD + número, só dígitos
+  chavePix: "pix@suahamburgueria.com.br",
+  aviso: "Tempo médio de entrega: 40 a 60 minutos.",
+  horarioTexto: "Quarta a Segunda, das 18h às 00h (terça fechado)",
+  horarioTexto2: "Sexta e Sabado, das 18h às 02h (terça fechado)",
+  fusoHorario: "America/Sao_Paulo",
+  // 0 = domingo ... 6 = sábado. Dia ausente = fechado. Pode virar a noite (ex.: ["18:00","01:00"])
+  horarios: {
+    0: ["18:00","00:00"], 1: ["18:00","23:30"] , 2: ["Fechado"], 3: ["18:00","00:00"],
+    4: ["18:00","00:00"], 5: ["18:00","02:00"], 6: ["18:00","02:00"]
+  }
+};
+
+// "retirada: true" esconde os campos de endereço
+const BAIRROS_ENTREGA = [
+  { nome: "Retirar no Balcão", taxa: 0, retirada: true },
+  { nome: "Belo Horizonte", taxa: 0 },
+  { nome: "Vila Nova", taxa: 8.00 },
+  { nome: "Jardim das Flores", taxa: 10.00 }
+];
+
+const ADICIONAIS_PADRAO = [
+  { nome: "Bacon", preco: 5.00 },
+  { nome: "Cheddar cremoso", preco: 4.00 },
+  { nome: "Hambúrguer extra", preco: 9.00 },
+  { nome: "Cebola caramelizada", preco: 3.50 },
+  { nome: "Ovo", preco: 2.50 }
+];
+
+// Fotos de exemplo do Unsplash: troque pelas suas
+const foto = id => `https://images.unsplash.com/photo-${id}?w=400&q=70&auto=format&fit=crop`;
+
+// Ordem dos campos: id, categoria, nome, descricao, preco, imagem, permitePontoCarne, permiteAdicionais
+const PRODUTOS = [
+  { id: 1, categoria: "Artesanais", nome: "Clássico da Brasa", descricao: "Pão brioche, 160 g de blend, queijo prato, alface, tomate e maionese da casa.", preco: 28.90, imagem: foto("1568901346375-23c9450c58cd"), permitePontoCarne: true, permiteAdicionais: true },
+  { id: 2, categoria: "Artesanais", nome: "Cheddar Bacon", descricao: "160 g de blend, cheddar cremoso, bacon crocante e cebola caramelizada.", preco: 34.90, imagem: foto("1553979459-d2229ba7433b"), permitePontoCarne: true, permiteAdicionais: true },
+  { id: 3, categoria: "Smash Burgers", nome: "Smash Simples", descricao: "Carne de 90 g prensada, cheddar, picles e molho especial.", preco: 19.90, imagem: foto("1550547660-d9450f859349"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 4, categoria: "Smash Burgers", nome: "Smash Duplo", descricao: "Duas carnes de 90 g, queijo em dobro e cebola na chapa.", preco: 26.90, imagem: foto("1572802419224-296b0aeee0d9"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 5, categoria: "Combos", nome: "Combo Clássico", descricao: "Clássico da Brasa, batata frita e refrigerante lata.", preco: 42.90, imagem: foto("1594212699903-ec8a3eca50f5"), permitePontoCarne: true, permiteAdicionais: true },
+  { id: 6, categoria: "Porções", nome: "Batata Frita", descricao: "Porção de 300 g, sequinha e crocante.", preco: 18.00, imagem: foto("1573080496219-bb080dd4f877"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 7, categoria: "Porções", nome: "Anéis de Cebola", descricao: "10 unidades empanadas, com molho barbecue.", preco: 20.00, imagem: foto("1639024471283-03518883512d"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 8, categoria: "Bebidas", nome: "Refrigerante Lata", descricao: "350 ml. Informe o sabor na conversa do WhatsApp.", preco: 6.50, imagem: foto("1622483767028-3f66f32aef97"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 9, categoria: "Bebidas", nome: "Suco de Laranja", descricao: "Natural, 400 ml.", preco: 10.00, imagem: foto("1613478223719-2ab802602423"), permitePontoCarne: false, permiteAdicionais: false }
+];
+
+/* =====================================================================
+   2) LÓGICA — não precisa editar daqui para baixo
+   ===================================================================== */
+const CATEGORIAS = ["Artesanais","Smash Burgers","Combos","Porções","Bebidas"];
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+// Texto da taxa: retirada não tem taxa; bairro com taxa 0 aparece como "Grátis"
+const textoTaxa = b => b.retirada ? "Sem taxa" : b.taxa ? brl(b.taxa) : "Grátis";
+// Evita que texto digitado pelo cliente seja interpretado como HTML
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+let carrinho = [];
+let filtro = "Todos";
+
+/* ----- Aberto / fechado (usa o fuso da loja, não o do cliente) ----- */
+function estaAberto() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.fusoHorario, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const dia = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday);
+  const agora = +p.hour * 60 + +p.minute;
+  const min = h => { const [a, b] = h.split(":"); return +a * 60 + +b; };
+  const hoje = CONFIG.horarios[dia], ontem = CONFIG.horarios[(dia + 6) % 7];
+  if (hoje) {
+    const [i, f] = hoje.map(min);
+    if (f > i ? agora >= i && agora < f : agora >= i) return true;
+  }
+  if (ontem) { // turno de ontem que passou da meia-noite
+    const [i, f] = ontem.map(min);
+    if (f <= i && agora < f) return true;
+  }
+  return false;
+}
+function atualizarStatus() {
+  const aberto = estaAberto();
+  $("status").textContent = aberto ? "Aberto agora" : "Fechado no momento";
+  $("status").classList.toggle("on", aberto);
+  $("fechado").hidden = aberto;
+}
+
+/* ----- Cardápio ----- */
+function renderCardapio() {
+  $("abas").innerHTML = ["Todos", ...CATEGORIAS].map(c =>
+    `<button class="tab ${c === filtro ? "on" : ""}" data-cat="${c}" aria-pressed="${c === filtro}">${c}</button>`).join("");
+
+  $("cardapio").innerHTML = CATEGORIAS.filter(c => filtro === "Todos" || c === filtro).map(c => `
+    <h2>${c}</h2><div class="grid">${PRODUTOS.filter(p => p.categoria === c).map(p => `
+      <article class="card" data-id="${p.id}">
+        <div class="foto" role="img" aria-label="${p.nome}" style="background-image:url('${p.imagem}')"></div>
+        <div class="info">
+          <h3>${p.nome}</h3>
+          <p class="mut">${p.descricao}</p>
+          <div class="row"><span class="preco">${brl(p.preco)}</span><button class="add">+ Adicionar</button></div>
+        </div>
+      </article>`).join("")}
+    </div>`).join("");
+}
+
+/* ----- Modal de personalização ----- */
+function abrirProduto(p) {
+  let qtd = 1;
+  const modal = $("modal");
+  modal.innerHTML = `
+    <div class="row"><h2 style="margin:0">${p.nome}</h2><button class="x" id="fecharModal" aria-label="Fechar">×</button></div>
+    <p class="mut">${p.descricao}</p>
+    ${p.permitePontoCarne ? `<fieldset><legend>Ponto da carne *</legend>${["Mal passado","Ao ponto","Bem passado"].map(x =>
+      `<label class="op"><input type="radio" name="ponto" value="${x}">${x}</label>`).join("")}</fieldset>` : ""}
+    ${p.permiteAdicionais ? `<fieldset><legend>Adicionais</legend>${ADICIONAIS_PADRAO.map((a, i) =>
+      `<label class="op"><input type="checkbox" value="${i}"><span>${a.nome}</span><span>+ ${brl(a.preco)}</span></label>`).join("")}</fieldset>` : ""}
+    <label class="lbl" for="obs">Observação</label>
+    <textarea id="obs" rows="2" maxlength="200" placeholder="Ex.: sem cebola, maionese à parte"></textarea>
+    <p class="erro" id="erroModal" role="alert"></p>
+    <div class="row"><span>Quantidade</span>
+      <span class="qtd"><button id="menos" aria-label="Diminuir">−</button><b id="q">1</b><button id="mais" aria-label="Aumentar">+</button></span>
+    </div>
+    <button class="btn" id="confirmar"></button>`;
+
+  const extras = () => [...modal.querySelectorAll("input[type=checkbox]:checked")].map(c => ADICIONAIS_PADRAO[c.value]);
+  const unitario = () => extras().reduce((s, a) => s + a.preco, p.preco);
+  const atualizar = () => {
+    $("q").textContent = qtd;
+    $("confirmar").textContent = `Adicionar ao Carrinho - ${brl(unitario() * qtd)}`;
+  };
+
+  modal.onchange = atualizar;
+  $("menos").onclick = () => { qtd = Math.max(1, qtd - 1); atualizar(); };
+  $("mais").onclick = () => { qtd++; atualizar(); };
+  $("fecharModal").onclick = () => modal.close();
+  $("confirmar").onclick = () => {
+    const ponto = modal.querySelector("input[name=ponto]:checked")?.value || "";
+    if (p.permitePontoCarne && !ponto) {
+      $("erroModal").textContent = "Escolha o ponto da carne para continuar.";
+      return;
+    }
+    adicionar({ nome: p.nome, ponto, extras: extras(), obs: $("obs").value.trim(), unit: unitario(), qtd });
+    modal.close();
+  };
+  atualizar();
+  modal.showModal();
+  modal.scrollTop = 0;
+}
+
+/* ----- Carrinho ----- */
+function adicionar(item) {
+  carrinho.push(item);
+  renderCarrinho();
+}
+const subtotal = () => carrinho.reduce((s, i) => s + i.unit * i.qtd, 0);
+const bairroAtual = () => BAIRROS_ENTREGA[$("bairro").value]; // undefined se não escolhido
+const total = () => subtotal() + (bairroAtual()?.taxa || 0);
+
+function renderCarrinho() {
+  const n = carrinho.reduce((s, i) => s + i.qtd, 0);
+  $("barra").hidden = !n;
+  $("barra").innerHTML = `<span>Ver carrinho (${n} ${n === 1 ? "item" : "itens"})</span><span>${brl(subtotal())}</span>`;
+  $("checkout").hidden = !n;
+
+  $("itens").innerHTML = n ? carrinho.map((i, k) => `
+    <div class="item">
+      <div class="row"><b>${i.nome}</b><span class="preco">${brl(i.unit * i.qtd)}</span></div>
+      <p class="mut">${[
+        i.ponto && `Ponto: ${i.ponto}`,
+        i.extras.length && `Adicionais: ${i.extras.map(a => a.nome).join(", ")}`,
+        i.obs && `Obs.: ${esc(i.obs)}`
+      ].filter(Boolean).join("<br>")}</p>
+      <div class="row">
+        <span class="qtd"><button data-k="${k}" data-d="-1" aria-label="Diminuir">−</button><b>${i.qtd}</b><button data-k="${k}" data-d="1" aria-label="Aumentar">+</button></span>
+        <button class="rm" data-k="${k}" data-d="0">Remover</button>
+      </div>
+    </div>`).join("") : `<p class="mut" style="padding:24px 0">Seu carrinho está vazio. Feche esta janela e escolha um item.</p>`;
+
+  const b = bairroAtual();
+  $("totais").innerHTML = `
+    <div class="row"><span>Subtotal</span><span>${brl(subtotal())}</span></div>
+    <div class="row"><span>Taxa de entrega</span><span>${b ? textoTaxa(b) : "escolha o bairro"}</span></div>
+    <div class="row total"><span>Total</span><span>${brl(total())}</span></div>`;
+}
+
+/* ----- Mensagem e envio ----- */
+function enviarPedido() {
+  const v = id => $(id).value.trim();
+  const b = bairroAtual(), pagto = v("pagto"), troco = parseFloat(v("troco"));
+  const falha = (msg, id) => { $("erro").textContent = msg; if (id) $(id).focus(); };
+  $("erro").textContent = "";
+
+  if (!carrinho.length) return falha("Adicione ao menos um item.");
+  if (!v("cliente")) return falha("Informe seu nome.", "cliente");
+  if (!b) return falha("Escolha o bairro ou a retirada.", "bairro");
+  if (!b.retirada && !v("rua")) return falha("Informe a rua.", "rua");
+  if (!b.retirada && !v("numero")) return falha("Informe o número (ou s/n).", "numero");
+  if (!pagto) return falha("Escolha a forma de pagamento.", "pagto");
+  if (pagto === "Dinheiro" && v("troco") && !(troco >= total()))
+    return falha(`O troco deve ser para um valor a partir de ${brl(total())}.`, "troco");
+
+  const L = [`*🍔 NOVO PEDIDO - ${CONFIG.nome}*`, "", "*ITENS*"];
+  carrinho.forEach((i, k) => {
+    L.push(`${k + 1}. *${i.qtd}x ${i.nome}* - ${brl(i.unit * i.qtd)}`);
+    if (i.ponto) L.push(`   Ponto: ${i.ponto}`);
+    if (i.extras.length) L.push(`   Adicionais: ${i.extras.map(a => a.nome).join(", ")}`);
+    if (i.obs) L.push(`   Obs.: ${i.obs}`);
+  });
+  L.push("", `Subtotal: ${brl(subtotal())}`, `Taxa de entrega: ${textoTaxa(b)}`, `*TOTAL: ${brl(total())}*`,
+         "", "*CLIENTE*", `Nome: ${v("cliente")}`);
+  if (b.retirada) L.push("*Retirada no balcão*");
+  else {
+    L.push(`Endereço: ${v("rua")}, ${v("numero")}`, `Bairro: ${b.nome}`);
+    if (v("compl")) L.push(`Complemento/Ref.: ${v("compl")}`);
+  }
+  L.push("", `*PAGAMENTO:* ${pagto}`);
+  if (pagto === "Pix") L.push("Vou enviar o comprovante por aqui.");
+  if (pagto === "Dinheiro") L.push(v("troco") ? `Troco para: ${brl(troco)}` : "Não preciso de troco.");
+
+  // Abre na mesma aba: evita bloqueio de pop-up em navegadores de celular
+  window.location.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(L.join("\n"))}`;
+}
+
+/* ----- Eventos ----- */
+$("abas").onclick = e => {
+  const cat = e.target.dataset.cat;
+  if (!cat) return;
+  filtro = cat;
+  renderCardapio();
+};
+
+$("cardapio").onclick = e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+  const p = PRODUTOS.find(x => x.id == card.dataset.id);
+  if (p.permitePontoCarne || p.permiteAdicionais) return abrirProduto(p);
+  // Item simples: entra direto no carrinho ao tocar no botão ou no card
+  const igual = carrinho.find(i => i.nome === p.nome);
+  if (igual) { igual.qtd++; renderCarrinho(); }
+  else adicionar({ nome: p.nome, ponto: "", extras: [], obs: "", unit: p.preco, qtd: 1 });
+  const btn = card.querySelector(".add");
+  btn.textContent = "✓ Adicionado";
+  setTimeout(() => btn.textContent = "+ Adicionar", 1200);
+};
+
+$("itens").onclick = e => {
+  const { k, d } = e.target.dataset;
+  if (k === undefined) return;
+  if (+d) carrinho[k].qtd += +d;
+  if (!+d || carrinho[k].qtd < 1) carrinho.splice(k, 1);
+  renderCarrinho();
+};
+
+$("barra").onclick = () => { $("erro").textContent = ""; atualizarStatus(); $("carrinho").showModal(); };
+document.querySelector("[data-fechar]").onclick = () => $("carrinho").close();
+
+$("bairro").onchange = () => {
+  $("endereco").hidden = !!bairroAtual()?.retirada;
+  renderCarrinho();
+};
+$("pagto").onchange = () => {
+  $("boxPix").hidden = $("pagto").value !== "Pix";
+  $("boxTroco").hidden = $("pagto").value !== "Dinheiro";
+};
+$("copiar").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(CONFIG.chavePix);
+    $("copiar").textContent = "✓ Chave copiada";
+  } catch {
+    $("copiar").textContent = "Selecione a chave acima e copie";
+  }
+  setTimeout(() => $("copiar").textContent = "Copiar chave Pix", 2500);
+};
+$("enviar").onclick = enviarPedido;
+
+/* ----- Inicialização ----- */
+document.title = `${CONFIG.nome} | Cardápio`;
+$("nome").textContent = CONFIG.nome;
+$("slogan").textContent = CONFIG.slogan;
+$("horario").textContent = CONFIG.horarioTexto;
+$("horario2").textContent = CONFIG.horarioTexto2;
+$("aviso").textContent = CONFIG.aviso;
+$("chave").textContent = CONFIG.chavePix;
+$("bairro").innerHTML = `<option value="">Selecione</option>` + BAIRROS_ENTREGA.map((b, i) =>
+  `<option value="${i}">${b.nome}${b.retirada ? "" : b.taxa ? ` (+ ${brl(b.taxa)})` : " (entrega grátis)"}</option>`).join("");
+renderCardapio();
+renderCarrinho();
+atualizarStatus();
+setInterval(atualizarStatus, 60000);
+</script>
+</body>
+</html>
