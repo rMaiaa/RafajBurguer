@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ===== Cores e base ===== */
+header{padding:28px 0 16px;border-bottom:4px solid var(--amb);text-align:center}
+.logo{width:110px;height:110px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block;border:3px solid var(--amb)}
 :root{--bg:#121212;--card:#1E1E1E;--line:#333;--txt:#F4F4F4;--mut:#A8A8A8;--amb:#F59E0B;--zap:#25D366;--err:#FF7B72;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--txt);font:400 16px/1.45 Barlow,system-ui,sans-serif;padding-bottom:110px}
@@ -71,6 +73,7 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;backgrou
 <body>
 
 <header><div class="wrap">
+  <img class="logo" src="./img/logo_oficial.jpeg" alt="Logo RafasJburguer">
   <h1 id="nome"></h1>
   <p id="slogan"></p>
   <span id="status" class="status"></span>
@@ -137,12 +140,12 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;backgrou
    1) CONFIGURAÇÃO — edite somente este bloco no dia a dia
    ===================================================================== */
 const CONFIG = {
-  nome: "RafasJburguer",
+  nome: "Rafa's Jburguer",
   slogan: "Clássico ou artesanal, sempre caprichado!",
-  whatsapp: "5524999201910",          // 55 + DDD + número, só dígitos
-  chavePix: "pix@suahamburgueria.com.br",
+  whatsapp: "5524992664489",          // 55 + DDD + número, só dígitos
+  chavePix: "66.040.113/0001-29",
   aviso: "Tempo médio de entrega: 40 a 60 minutos.",
-  horarioTexto: "Quarta a Segunda, das 18h às 00h (terça fechado)",
+  horarioTexto: "Seg, Qua, Qui, Dom, das 18h às 00h (terça fechado)",
   horarioTexto2: "Sexta e Sabado, das 18h às 02h (terça fechado)",
   fusoHorario: "America/Sao_Paulo",
   // 0 = domingo ... 6 = sábado. Dia ausente = fechado. Pode virar a noite (ex.: ["18:00","01:00"])
@@ -168,26 +171,40 @@ const ADICIONAIS_PADRAO = [
   { nome: "Ovo", preco: 2.50 }
 ];
 
-// Fotos de exemplo do Unsplash: troque pelas suas
-const foto = id => `https://images.unsplash.com/photo-${id}?w=400&q=70&auto=format&fit=crop`;
+// Se o texto começar com "http", usa o link da internet; senão, busca na pasta img local
+const foto = arquivo => arquivo.startsWith("http") ? arquivo : `./img/${arquivo}`;
 
 // Ordem dos campos: id, categoria, nome, descricao, preco, imagem, permitePontoCarne, permiteAdicionais
 const PRODUTOS = [
-  { id: 1, categoria: "Artesanais", nome: "Clássico da Brasa", descricao: "Pão brioche, 160 g de blend, queijo prato, alface, tomate e maionese da casa.", preco: 28.90, imagem: foto("1568901346375-23c9450c58cd"), permitePontoCarne: true, permiteAdicionais: true },
-  { id: 2, categoria: "Artesanais", nome: "Cheddar Bacon", descricao: "160 g de blend, cheddar cremoso, bacon crocante e cebola caramelizada.", preco: 34.90, imagem: foto("1553979459-d2229ba7433b"), permitePontoCarne: true, permiteAdicionais: true },
-  { id: 3, categoria: "Smash Burgers", nome: "Smash Simples", descricao: "Carne de 90 g prensada, cheddar, picles e molho especial.", preco: 19.90, imagem: foto("1550547660-d9450f859349"), permitePontoCarne: false, permiteAdicionais: true },
-  { id: 4, categoria: "Smash Burgers", nome: "Smash Duplo", descricao: "Duas carnes de 90 g, queijo em dobro e cebola na chapa.", preco: 26.90, imagem: foto("1572802419224-296b0aeee0d9"), permitePontoCarne: false, permiteAdicionais: true },
-  { id: 5, categoria: "Combos", nome: "Combo Clássico", descricao: "Clássico da Brasa, batata frita e refrigerante lata.", preco: 42.90, imagem: foto("1594212699903-ec8a3eca50f5"), permitePontoCarne: true, permiteAdicionais: true },
-  { id: 6, categoria: "Porções", nome: "Batata Frita", descricao: "Porção de 300 g, sequinha e crocante.", preco: 18.00, imagem: foto("1573080496219-bb080dd4f877"), permitePontoCarne: false, permiteAdicionais: false },
-  { id: 7, categoria: "Porções", nome: "Anéis de Cebola", descricao: "10 unidades empanadas, com molho barbecue.", preco: 20.00, imagem: foto("1639024471283-03518883512d"), permitePontoCarne: false, permiteAdicionais: false },
-  { id: 8, categoria: "Bebidas", nome: "Refrigerante Lata", descricao: "350 ml. Informe o sabor na conversa do WhatsApp.", preco: 6.50, imagem: foto("1622483767028-3f66f32aef97"), permitePontoCarne: false, permiteAdicionais: false },
-  { id: 9, categoria: "Bebidas", nome: "Suco de Laranja", descricao: "Natural, 400 ml.", preco: 10.00, imagem: foto("1613478223719-2ab802602423"), permitePontoCarne: false, permiteAdicionais: false }
+  { id: 1, categoria: "Tradicional", nome: "X-Tudo + Ativ", descricao: "Pão, carne 56g, maionese, queijo, presunto, ovo, bacon, milho, passas, cheddar, catupiry, alface, tomate, cebola roxa, fritas ou palha, queijo ralado", preco: 22.50, imagem: foto("xtudo.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 2, categoria: "Tradicional", nome: "X-Bacon", descricao: "Pão, carne 56g, maionese, queijo, presunto, bacon, cheddar, catupiry, fritas ou palha, queijo ralado", preco: 18.00, imagem: foto("xbacon.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 3, categoria: "Tradicional", nome: "X-Egg Bacon", descricao: "Pão, carne 56g, maionese, queijo, presunto, ovo, bacon, cheddar, catupiry, fritas ou palha, queijo ralado", preco: 19.00, imagem: foto("xegg_bacon.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 4, categoria: "Tradicional", nome: "X-Salada Bacon", descricao: "Pão, carne 56g, maionese, queijo, presunto, bacon, cheddar, catupiry, milho, passas, alface, tomate, cebola roxa, fritas ou palha, queijo ralado", preco: 17.99, imagem: foto("xsalada_bacon.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 5, categoria: "Tradicional", nome: "X-Egg Salada", descricao: "Pão, carne 56g, maionese, queijo, presunto, ovo, milho, passas, cheddar, catupiry, alface, tomate, cebola roxa, fritas ou palha, queijo ralado", preco: 16.99, imagem: foto("xegg_salada.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 6, categoria: "Tradicional", nome: "X-Salada", descricao: "Pão, carne 56g, maionese, queijo, presunto, milho, passas, cheddar, catupiry, alface, tomate, cebola roxa, fritas ou palha, queijo ralado", preco: 15.99, imagem: foto("xsalada.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 7, categoria: "Tradicional", nome: "X-Egg", descricao: "Pão, carne 56g, maionese, queijo, presunto, ovo, cheddar, catupiry, fritas ou palha, queijo ralado", preco: 17.99, imagem: foto("xegg.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 8, categoria: "Tradicional", nome: "X-Burguer", descricao: "Pão, carne 56g, maionese, queijo, presunto, milho, passas, cheddar, catupiry, fritas ou palha, queijo ralado", preco: 15.99, imagem: foto("xburguer.jpeg"), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 9, categoria: "Artesanal", nome: "Smash Simples", descricao: "Carne de 90 g prensada, cheddar, picles e molho especial.", preco: 19.90, imagem: foto(""), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 10, categoria: "Artesanal", nome: "Smash Duplo", descricao: "Duas carnes de 90 g, queijo em dobro e cebola na chapa.", preco: 26.90, imagem: foto(""), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 11, categoria: "Combos", nome: "Combo Clássico", descricao: "Clássico da Brasa, batata frita e refrigerante lata.", preco: 42.90, imagem: foto(""), permitePontoCarne: false, permiteAdicionais: true },
+  { id: 12, categoria: "Porções", nome: "Batata Frita P", descricao: "Porção de 250 g, sequinha e crocante, cheddar, catupiry, bacon e queijo parmesão.", preco: 25.99, imagem: foto("batataP.jpeg"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 13, categoria: "Porções", nome: "Batata Frita G", descricao: "Porção de 500 g, sequinha e crocante, cheddar, catupiry, bacon e queijo parmesão.", preco: 45.00, imagem: foto("batataG.jpeg"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 14, categoria: "Bebidas", nome: "Refrigerante Lata", descricao: "350 ml. Informe o sabor na conversa do WhatsApp.", preco: 6.50, imagem: foto("refrigerante_lata.jpeg"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 15, categoria: "Bebidas", nome: "Refrigerante Lata", descricao: "350 ml. Informe o sabor na conversa do WhatsApp.", preco: 6.50, imagem: foto("refrigerante_lata.jpeg"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 16, categoria: "Bebidas", nome: "Refrigerante Lata", descricao: "350 ml. Informe o sabor na conversa do WhatsApp.", preco: 6.50, imagem: foto("refrigerante_lata.jpeg"), permitePontoCarne: false, permiteAdicionais: false },
+  { id: 17, categoria: "Bebidas", nome: "Suco de Laranja", descricao: "Natural, 400 ml.", preco: 10.00, imagem: foto("suco_laranja.jpeg"), permitePontoCarne: false, permiteAdicionais: false }
+  
+
+
+
+
+
 ];
 
 /* =====================================================================
    2) LÓGICA — não precisa editar daqui para baixo
    ===================================================================== */
-const CATEGORIAS = ["Artesanais","Smash Burgers","Combos","Porções","Bebidas"];
+const CATEGORIAS = ["Artesanais","Tradicional","Combos","Porções","Bebidas"];
 const $ = id => document.getElementById(id);
 const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 // Texto da taxa: retirada não tem taxa; bairro com taxa 0 aparece como "Grátis"
